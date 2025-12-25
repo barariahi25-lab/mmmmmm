@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tokens Dashboard</title>
+  <style>
+    body {
+      background-color: #000000;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      color: #333;
+    }
+
+    h1 {
+      color: #cc0077;
+      margin-bottom: 10px;
+    }
+
+    #count {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+    }
+
+    .status {
+      background-color: #f8f8f8;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px auto;
+      max-width: 500px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .token-list {
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #fff;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+    }
+    #the-word-using{
+            color:#4d2f5d;
+            font-family: fantasy;
+    }
+    #cursor{
+      display: inline-block;
+      animation:blink 0.8s steps(1) infinite;
+    }
+    @keyframes blink{
+        50%{
+            opacity: 0;
+     }
+    }
+  </style>
+</head>
+<body>
+  <div style="display: flex;justify-content: center; align-items: center; width: 100%;font-size: 30px;">
+    <span id="the-word-using"></span>
+    <span id="cursor" style="color:white">|</span>
+  </div>
+  <div id="count">Loading...</div>
+  
+  <div class="status">
+    <h2>Tokens</h2>
+    <p>Available Tokens: <span id="available">0</span></p>
+    <p>Used Tokens: <span id="used">0</span></p>
+
+  </div>
+
+  <script>
+    const countDiv = document.getElementById("count");
+    const availableSpan = document.getElementById("available");
+    const usedSpan = document.getElementById("used");
+
+    const serverUrl = 'https://baraadbi687.alwaysdata.net';
+
+    async function updateTokenCount() {
+      try {
+        const res = await fetch(`${serverUrl}/get-tokens`);
+        const data = await res.json();
+
+        countDiv.textContent = `There are ${data.count} active token(s).`;
+
+
+        availableSpan.textContent = data.count - data.used;
+        usedSpan.textContent = data.used;
+      } catch (err) {
+        console.error("Error getting tokens count:", err);
+        countDiv.textContent = "Failed to load token count.";
+      }
+    }
+
+    function typeText(element, text, delay=260) {
+      return new Promise(resolve => {
+        let i = 0;
+        function typing() {
+          if(i < text.length) {
+            element.textContent += text[i];
+            i++;
+            setTimeout(typing, delay);
+          } else {
+            resolve();
+          }
+        }
+        typing();
+      });
+    }
+
+
+    function deleteText(element, delay=260) {
+      return new Promise(resolve => {
+        function deleting() {
+          if(element.textContent.length > 0) {
+            element.textContent = element.textContent.slice(0, -1);
+            setTimeout(deleting, delay);
+          } else {
+            resolve();
+          }
+        }
+        deleting();
+      });
+    }
+
+    async function animateText() {
+      const element = document.getElementById("the-word-using");
+      const text = "AY THE GODS";
+      await typeText(element, text);
+      await deleteText(element);
+    }
+
+    setInterval(animateText, 260 * ( "AY THE GODS".length * 2 + 1 ));
+    updateTokenCount();
+    setInterval(updateTokenCount, 5000);
+    animateText();
+  </script>
+</body>
+</html>
